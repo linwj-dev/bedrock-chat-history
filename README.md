@@ -74,13 +74,3 @@ If the file is missing, empty, corrupted, or has an unexpected shape, the mod st
 - No path, command, or format string is controllable by external input: file paths are fixed inside the mod's config and data directories, and replay uses a constant `std::format` string with the message passed as an argument.
 - The history file is read and written by this mod only. Anyone who can modify `mods/chat-history/data/history.json` can forge replayed messages under any player name, so keep the mod directory writable only by the account running the server.
 
-## Project Layout
-
-| File | Purpose |
-| --- | --- |
-| `src/mod/ChatHistoryMod.{h,cpp}` | Mod entry point, config loading, listener registration |
-| `src/mod/ChatHistory.{h,cpp}` | In-memory record storage and persistence |
-| `src/mod/Config.h` | Configuration structure |
-| `src/mod/MemoryOperators.cpp` | Hooks into LeviLamina's memory allocators |
-| `manifest.json` | Mod manifest template |
-| `xmake.lua` | Build configuration |
