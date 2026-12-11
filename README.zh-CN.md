@@ -74,13 +74,3 @@ xmake
 - 没有外部输入可控的路径、命令或格式化字符串：文件路径固定在模组的配置目录和数据目录内，回放使用 `std::format` 的固定格式串，消息作为参数传入。
 - 历史文件由本模组读写。能修改 `mods/chat-history/data/history.json` 的人可以在回放中伪造任意玩家名的消息，请确保模组目录只对服务端运行账户可写。
 
-## 目录结构
-
-| 文件 | 作用 |
-| --- | --- |
-| `src/mod/ChatHistoryMod.{h,cpp}` | 模组入口、配置加载、事件监听注册 |
-| `src/mod/ChatHistory.{h,cpp}` | 聊天记录的内存存储与持久化 |
-| `src/mod/Config.h` | 配置结构 |
-| `src/mod/MemoryOperators.cpp` | 接入 LeviLamina 的内存分配器 |
-| `manifest.json` | 模组清单模板 |
-| `xmake.lua` | 构建配置 |
