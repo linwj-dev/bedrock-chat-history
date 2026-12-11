@@ -13,10 +13,10 @@ namespace chat_history {
 struct ChatRecord {
     std::string player;
     std::string message;
-    int64       time{}; // Unix 时间戳（秒）。
+    int64       time{};
 };
 
-// 保存并回放全服共享的公屏聊天记录。
+
 class ChatHistory {
 public:
     static ChatHistory& getInstance();

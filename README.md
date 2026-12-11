@@ -1,5 +1,7 @@
 # chat-history
 
+English | [简体中文](README.zh-CN.md)
+
 A LeviLamina server mod that records public chat and replays the most recent messages to players when they join.
 
 ## Features
@@ -12,8 +14,7 @@ A LeviLamina server mod that records public chat and replays the most recent mes
 
 ## Requirements
 
-- LeviLamina `26.60.x` (BDS `1.26.60.6` server). This project is built and verified against `26.60.8`; other patch releases in the same line should work as is.
-- Other version lines (for example `26.51.x`) require changing the `levilamina` version in [xmake.lua](xmake.lua) and rebuilding.
+- LeviLamina `26.60.x`
 - Build toolchain: xmake + clang-cl (Visual Studio).
 
 ## Build

@@ -17,13 +17,11 @@ namespace chat_history {
 namespace {
 Config config;
 
-// 收录玩家公屏聊天。私聊（/tell、/msg 等）走命令通道，不会触发聊天事件，天然不会被收录。
+
 void setupListeners() {
     using namespace ll::event;
     auto& bus = EventBus::getInstance();
 
-    // 用 Lowest 优先级，保证在所有其他模组的过滤器之后执行，
-    // 此时 isCancelled() 已反映最终结果（被屏蔽/过滤的消息不会收录）。
     bus.emplaceListener<PlayerChatEvent>(
         [](PlayerChatEvent& event) {
             if (event.isCancelled()) {
@@ -40,7 +38,6 @@ void setupListeners() {
         EventPriority::Lowest
     );
 
-    // 玩家进服时回放最近的历史聊天（灰色显示，与实时消息区分）。
     bus.emplaceListener<PlayerJoinEvent>([](PlayerJoinEvent& event) {
         auto&       player  = event.self();
         auto const& records = ChatHistory::getInstance().recent();

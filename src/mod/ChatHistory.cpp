@@ -41,12 +41,12 @@ void ChatHistory::load(std::filesystem::path const& filePath) {
                 mRecords.push_back(std::move(record));
             }
         }
-        // 裁剪到上限，避免历史文件被手动改大后越积越多。
+
         if ((int)mRecords.size() > mMaxRecords) {
             mRecords.erase(mRecords.begin(), mRecords.end() - mMaxRecords);
         }
     } catch (...) {
-        // 历史文件损坏时忽略，从空白开始。
+
         mRecords.clear();
     }
 }
@@ -77,7 +77,7 @@ void ChatHistory::addRecord(ChatRecord record) {
             mRecords.erase(mRecords.begin(), mRecords.end() - mMaxRecords);
         }
     }
-    save(); // 每条都落盘，崩溃/断电也能保留。
+    save();
 }
 
 std::vector<ChatRecord> ChatHistory::recent() const {
