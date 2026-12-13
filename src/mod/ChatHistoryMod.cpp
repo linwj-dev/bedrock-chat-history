@@ -4,19 +4,55 @@
 #include "mod/Config.h"
 
 #include "ll/api/Config.h"
+#include "ll/api/data/CancellableCallback.h"
 #include "ll/api/event/EventBus.h"
 #include "ll/api/event/ListenerBase.h"
 #include "ll/api/event/player/PlayerChatEvent.h"
 #include "ll/api/event/player/PlayerJoinEvent.h"
 #include "ll/api/mod/RegisterHelper.h"
+#include "ll/api/service/Bedrock.h"
+#include "ll/api/thread/ServerThreadExecutor.h"
 
+#include "mc/platform/UUID.h"
+#include "mc/world/actor/player/Player.h"
+#include "mc/world/level/Level.h"
+
+#include <chrono>
 #include <ctime>
+#include <format>
+#include <memory>
+#include <unordered_map>
 
 namespace chat_history {
 
 namespace {
 Config config;
 
+constexpr auto replayDelay = std::chrono::seconds(2);
+
+std::unordered_map<mce::UUID, std::shared_ptr<ll::data::CancellableCallback>> pendingReplays;
+
+void replayHistory(mce::UUID uuid, std::vector<ChatRecord> const& records) {
+    pendingReplays.erase(uuid);
+
+    auto level = ll::service::getLevel();
+    if (!level) {
+        return;
+    }
+    auto* player = level->getPlayer(uuid);
+    if (!player) {
+        return;
+    }
+
+    for (auto const& record : records) {
+        player->sendMessage(std::format("§7{}: {}", record.player, record.message));
+    }
+    ChatHistoryMod::getInstance().getSelf().getLogger().debug(
+        "Replayed {} messages to {}",
+        records.size(),
+        player->getRealName()
+    );
+}
 
 void setupListeners() {
     using namespace ll::event;
@@ -39,10 +75,18 @@ void setupListeners() {
     );
 
     bus.emplaceListener<PlayerJoinEvent>([](PlayerJoinEvent& event) {
-        auto&       player  = event.self();
-        auto const& records = ChatHistory::getInstance().recent();
-        for (auto const& record : records) {
-            player.sendMessage(std::format("§7{}: {}", record.player, record.message));
+        auto uuid = event.self().getUuid();
+        if (auto it = pendingReplays.find(uuid); it != pendingReplays.end()) {
+            it->second->cancel();
+            pendingReplays.erase(it);
+        }
+        auto records = ChatHistory::getInstance().recent();
+        auto callback = ll::thread::ServerThreadExecutor::getDefault().executeAfter(
+            [uuid, records = std::move(records)] { replayHistory(uuid, records); },
+            replayDelay
+        );
+        if (callback) {
+            pendingReplays.emplace(uuid, std::move(callback));
         }
     });
 }
@@ -79,6 +123,11 @@ bool ChatHistoryMod::enable() {
 }
 
 bool ChatHistoryMod::disable() {
+
+    for (auto& [uuid, callback] : pendingReplays) {
+        callback->cancel();
+    }
+    pendingReplays.clear();
     ChatHistory::getInstance().save();
     getSelf().getLogger().debug("Disabling...");
     return true;
