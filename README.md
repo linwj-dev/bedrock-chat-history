@@ -1,4 +1,4 @@
-# chat-history
+# ChatHistory
 
 English | [简体中文](README.zh-CN.md)
 
@@ -9,7 +9,7 @@ A LeviLamina server mod that records public chat and replays the most recent mes
 - Records public chat from `PlayerChatEvent` (player name, message, Unix timestamp).
 - Replays the latest `showOnJoin` messages in gray (`§7`) to a player on join, oldest first.
 - Messages cancelled by other mods (blocked or filtered) are never recorded.
-- Records are persisted to `mods/chat-history/data/history.json` and flushed to disk on every message; entries beyond `maxRecords` are dropped.
+- Records are persisted to `mods/ChatHistory/data/history.json` and flushed to disk on every message; entries beyond `maxRecords` are dropped.
 - Saves once more when the mod is disabled or unloaded.
 
 ## Requirements
@@ -23,15 +23,15 @@ A LeviLamina server mod that records public chat and replays the most recent mes
 xmake
 ```
 
-The output goes to `bin/chat-history/` (`chat-history.dll` and `manifest.json`). The version in `manifest.json` comes from the latest git tag in the form `vX.Y.Z`; without a parsable tag it falls back to `0.0.0`.
+The output goes to `bin/ChatHistory/` (`ChatHistory.dll` and `manifest.json`). 
 
 ## Install
 
-Copy the whole `bin/chat-history` directory into the server's `mods/` directory and restart the server.
+Copy the whole `bin/ChatHistory` directory into the server's `mods/` directory and restart the server.
 
 ## Configuration
 
-`mods/chat-history/config/config.json`, created with default values on first start:
+`mods/ChatHistory/config/config.json`, created with default values on first start:
 
 ```json
 {
@@ -50,7 +50,7 @@ The configuration is read during the mod's `load` stage, so a server restart or 
 
 ## Data
 
-`mods/chat-history/data/history.json`:
+`mods/ChatHistory/data/history.json`:
 
 ```json
 {
@@ -72,5 +72,5 @@ If the file is missing, empty, corrupted, or has an unexpected shape, the mod st
 ## Security Notes
 
 - No path, command, or format string is controllable by external input: file paths are fixed inside the mod's config and data directories, and replay uses a constant `std::format` string with the message passed as an argument.
-- The history file is read and written by this mod only. Anyone who can modify `mods/chat-history/data/history.json` can forge replayed messages under any player name, so keep the mod directory writable only by the account running the server.
+- The history file is read and written by this mod only. Anyone who can modify `mods/ChatHistory/data/history.json` can forge replayed messages under any player name, so keep the mod directory writable only by the account running the server.
 

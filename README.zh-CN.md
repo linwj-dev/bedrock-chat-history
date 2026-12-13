@@ -1,4 +1,4 @@
-# chat-history
+# ChatHistory
 
 [English](README.md) | 简体中文
 
@@ -9,7 +9,7 @@ LeviLamina 服务端模组：记录全服公屏聊天，并在玩家进服时回
 - 记录 `PlayerChatEvent` 中的公屏聊天（玩家名、消息、Unix 时间戳）。
 - 玩家进服时以灰色（`§7`）回放最近 `showOnJoin` 条，按时间从旧到新。
 - 被其他模组取消（屏蔽、过滤）的消息不会被记录。
-- 记录持久化到 `mods/chat-history/data/history.json`，每条消息立即落盘；超过 `maxRecords` 的旧记录被丢弃。
+- 记录持久化到 `mods/ChatHistory/data/history.json`，每条消息立即落盘；超过 `maxRecords` 的旧记录被丢弃。
 - 模组禁用或卸载时再保存一次。
 
 ## 环境要求
@@ -23,15 +23,15 @@ LeviLamina 服务端模组：记录全服公屏聊天，并在玩家进服时回
 xmake
 ```
 
-产物在 `bin/chat-history/`（`chat-history.dll` 与 `manifest.json`）。`manifest.json` 的版本号取自最近的 git tag，格式为 `vX.Y.Z`；没有可解析的 tag 时为 `0.0.0`。
+产物在 `bin/ChatHistory/`（`ChatHistory.dll` 与 `manifest.json`）。
 
 ## 安装
 
-把 `bin/chat-history` 整个目录复制到服务端的 `mods/` 目录下，重启服务端。
+把 `bin/ChatHistory` 整个目录复制到服务端的 `mods/` 目录下，重启服务端。
 
 ## 配置
 
-`mods/chat-history/config/config.json`，首次启动时自动生成默认值：
+`mods/ChatHistory/config/config.json`，首次启动时自动生成默认值：
 
 ```json
 {
@@ -50,7 +50,7 @@ xmake
 
 ## 数据
 
-`mods/chat-history/data/history.json`：
+`mods/ChatHistory/data/history.json`：
 
 ```json
 {
@@ -72,5 +72,5 @@ xmake
 ## 安全说明
 
 - 没有外部输入可控的路径、命令或格式化字符串：文件路径固定在模组的配置目录和数据目录内，回放使用 `std::format` 的固定格式串，消息作为参数传入。
-- 历史文件由本模组读写。能修改 `mods/chat-history/data/history.json` 的人可以在回放中伪造任意玩家名的消息，请确保模组目录只对服务端运行账户可写。
+- 历史文件由本模组读写。能修改 `mods/ChatHistory/data/history.json` 的人可以在回放中伪造任意玩家名的消息，请确保模组目录只对服务端运行账户可写。
 
